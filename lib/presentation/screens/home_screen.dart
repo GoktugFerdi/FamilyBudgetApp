@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:family_budget_app/core/theme/app_theme.dart';
 import 'package:family_budget_app/core/theme/theme_provider.dart';
+import 'package:family_budget_app/core/utils/app_motion.dart';
 import 'package:family_budget_app/presentation/providers/auth_provider.dart';
 import 'package:family_budget_app/presentation/providers/current_day_provider.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
@@ -18,8 +19,10 @@ import 'package:family_budget_app/presentation/screens/transaction_history_scree
 import 'package:family_budget_app/presentation/screens/transactions_screen.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
 import 'package:family_budget_app/presentation/widgets/receipt_review_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/streak_card.dart';
 import 'package:family_budget_app/presentation/widgets/streak_detail_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -32,6 +35,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver {
   int _currentIndex = 0;
+  int _previousIndex = 0;
   late AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
 
@@ -81,16 +85,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       await ref.read(authProvider.notifier).joinFamily(code);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aileye başarıyla katıldınız!'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text('joined_family_success'.tr(ref)),
+            backgroundColor: AppTheme.incomeColor,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('${'error'.tr(ref)} $e'),
+            backgroundColor: AppTheme.expenseColor,
+          ),
         );
       }
     }
@@ -123,7 +130,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('night_blue'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF1A1A2E),
+                    backgroundColor: Color(0xFF0B0D12),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFFD8AE5E)),
                   ),
                   onTap: () {
                     ref
@@ -135,7 +143,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('maroon'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF6B0F1A),
+                    backgroundColor: Color(0xFF231015),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFFE29578)),
                   ),
                   onTap: () {
                     ref
@@ -147,7 +156,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('marble_white'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFF5F5F0),
+                    backgroundColor: Color(0xFF1B1C20),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFFF2EFE9)),
                   ),
                   onTap: () {
                     ref
@@ -159,7 +169,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('royal_pearl'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF2C3E6B),
+                    backgroundColor: Color(0xFFF5F1E8),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFF8C5E1A)),
                   ),
                   onTap: () {
                     ref
@@ -171,7 +182,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('baroque_moss'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF2D4A22),
+                    backgroundColor: Color(0xFF17221C),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFF8CC099)),
                   ),
                   onTap: () {
                     ref
@@ -183,7 +195,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('ocean_blue'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF006994),
+                    backgroundColor: Color(0xFFEEF3F6),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFF0B4F6C)),
                   ),
                   onTap: () {
                     ref
@@ -195,7 +208,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListTile(
                   title: Text('emerald_green'.tr(ref)),
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF00695C),
+                    backgroundColor: Color(0xFFF1F6F3),
+                    child: Icon(Icons.circle, size: 12, color: Color(0xFF146C43)),
                   ),
                   onTap: () {
                     ref
@@ -223,7 +237,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             children: [
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.red.shade50,
                     borderRadius: BorderRadius.circular(8),
@@ -231,10 +248,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                   child: const Text(
                     'TR',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red,
+                    ),
                   ),
                 ),
-                title: const Text('Türkçe', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text(
+                  'Türkçe',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   ref.read(languageProvider.notifier).setLanguage('tr');
                   Navigator.pop(context);
@@ -243,7 +266,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               const SizedBox(height: 8),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
                     borderRadius: BorderRadius.circular(8),
@@ -251,10 +277,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                   child: const Text(
                     'EN',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
                   ),
                 ),
-                title: const Text('English', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text(
+                  'English',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   ref.read(languageProvider.notifier).setLanguage('en');
                   Navigator.pop(context);
@@ -267,90 +299,216 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
+  String _initials(AuthState authState) {
+    final name = (authState.userName ?? '').trim();
+    if (authState.isGuest || name.isEmpty) return '';
+    final parts = name.split(RegExp(r'\s+'));
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final String appTitle = 'app_title'.tr(ref);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final initials = _initials(authState);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          appTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        titleSpacing: 4,
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                appTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ),
+            if (!authState.isGuest && authState.activePlan == 'family') ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'family_plan'.tr(ref),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person),
-            onPressed: () {
-              if (authState.isGuest) {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(24),
+          const StreakAppBarBadge(),
+          const SizedBox(width: 6),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                if (authState.isGuest) {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (context) => LoginWallBottomSheet(
+                      onSuccess: () {
+                        Navigator.push(
+                          context,
+                          SlideFadePageRoute(
+                            builder: (context) => const AccountProfileScreen(),
+                          ),
+                        );
+                      },
+                      initialIsLogin: true,
                     ),
+                  );
+                } else {
+                  Navigator.push(
+                    context,
+                    SlideFadePageRoute(
+                      builder: (context) => const AccountProfileScreen(),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(
+                    alpha: isDark ? 0.22 : 0.13,
                   ),
-                  builder: (context) => LoginWallBottomSheet(
-                    onSuccess: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AccountProfileScreen(),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: initials.isNotEmpty
+                    ? Text(
+                        initials,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: isDark
+                              ? Colors.white
+                              : theme.colorScheme.primary,
                         ),
-                      );
-                    },
-                    initialIsLogin: true,
-                  ),
-                );
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AccountProfileScreen(),
-                  ),
-                );
-              }
-            },
+                      )
+                    : Icon(
+                        Icons.person_outline_rounded,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+              ),
+            ),
           ),
         ],
       ),
       drawer: Drawer(
+        backgroundColor: theme.colorScheme.surface,
         child: SafeArea(
-          bottom: true,
-          top: false,
           child: ListView(
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
             children: [
-              UserAccountsDrawerHeader(
+              // ── Modern Profil Üst Kartı ─────────────────────────────────
+              Container(
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                accountName: Text(
-                  authState.isGuest
-                      ? 'guest_user'.tr(ref)
-                      : (authState.userName ?? 'hello'.tr(ref)),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                accountEmail: Text(
-                  authState.isGuest ? 'Giriş yaparak tüm cihazlarla senkronize edin' : (authState.userEmail ?? ''),
-                  style: TextStyle(
-                    fontSize: authState.isGuest ? 12 : 14,
-                    color: Colors.white70,
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      theme.colorScheme.primary.withValues(
+                        alpha: isDark ? 0.26 : 0.14,
+                      ),
+                      theme.colorScheme.surface,
+                    ],
+                  ),
+                  border: Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.22),
                   ),
                 ),
-                currentAccountPicture: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Icon(
-                    authState.isGuest ? Icons.person_outline : Icons.person,
-                    size: 40,
-                    color: Colors.grey,
-                  ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: initials.isNotEmpty
+                          ? Text(
+                              initials,
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.onPrimary,
+                              ),
+                            )
+                          : Icon(
+                              Icons.person_outline_rounded,
+                              color: theme.colorScheme.onPrimary,
+                              size: 24,
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            authState.isGuest
+                                ? 'guest_user'.tr(ref)
+                                : (authState.userName ?? 'hello'.tr(ref)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            authState.isGuest
+                                ? 'login_to_sync'.tr(ref)
+                                : (authState.userEmail ?? ''),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (authState.isGuest)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
@@ -369,7 +527,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       );
                     },
                     icon: const Icon(Icons.login),
-                    label: const Text('Giriş Yap / Kayıt Ol'),
+                    label: Text('login_or_register'.tr(ref)),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -379,11 +537,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 ),
               ListTile(
-                leading: const Icon(Icons.home),
+                leading: const Icon(Icons.home_outlined),
                 title: Text('home'.tr(ref)),
                 onTap: () {
                   Navigator.pop(context);
-                  setState(() => _currentIndex = 0);
+                  setState(() {
+                    _previousIndex = _currentIndex;
+                    _currentIndex = 0;
+                  });
                 },
               ),
               ListTile(
@@ -393,7 +554,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    SlideFadePageRoute(
                       builder: (context) => const TransactionHistoryScreen(),
                     ),
                   );
@@ -417,7 +578,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ListTile(
                 leading: const Icon(
                   Icons.local_fire_department_rounded,
-                  color: Colors.deepOrange,
+                  color: Color(0xFFEA580C),
                 ),
                 title: Text('streak_and_reminders'.tr(ref)),
                 onTap: () {
@@ -426,7 +587,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.account_balance),
+                leading: const Icon(Icons.account_balance_outlined),
                 title: Text('bank_debts'.tr(ref)),
                 onTap: () {
                   Navigator.pop(context);
@@ -435,7 +596,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ref,
                     () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      SlideFadePageRoute(
                         builder: (context) => const BankDebtsScreen(),
                       ),
                     ),
@@ -443,20 +604,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.show_chart),
+                leading: const Icon(Icons.show_chart_rounded),
                 title: Text('markets'.tr(ref)),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    SlideFadePageRoute(
                       builder: (context) => const MarketScreen(),
                     ),
                   );
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.tune),
+                leading: const Icon(Icons.tune_rounded),
                 title: Text('budget_limits'.tr(ref)),
                 onTap: () {
                   Navigator.pop(context);
@@ -465,7 +626,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ref,
                     () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      SlideFadePageRoute(
                         builder: (context) => const BudgetLimitsScreen(),
                       ),
                     ),
@@ -476,19 +637,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 4,
+                  vertical: 8,
                 ),
                 child: Text(
                   'family_profile'.tr(ref),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.group),
-                title: const Text('Aileni Yönet'),
+                leading: const Icon(Icons.group_outlined),
+                title: Text('manage_family'.tr(ref)),
                 onTap: () {
                   Navigator.pop(context);
                   checkGuestAndProceed(
@@ -496,7 +657,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ref,
                     () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      SlideFadePageRoute(
                         builder: (context) => const FamilyManagementScreen(),
                       ),
                     ),
@@ -561,34 +722,73 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
         ),
       ),
-      body: _screens[_currentIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutQuart,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final isIncoming = child.key == ValueKey<int>(_currentIndex);
+          final direction = _currentIndex >= _previousIndex ? 1.0 : -1.0;
+          final beginOffset = Offset(
+            isIncoming ? 0.06 * direction : -0.04 * direction,
+            0,
+          );
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: beginOffset,
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          );
         },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard),
-            label: 'summary'.tr(ref),
+        child: KeyedSubtree(
+          key: ValueKey<int>(_currentIndex),
+          child: _screens[_currentIndex],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppTheme.hairlineBorder(context)),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
-            selectedIcon: const Icon(Icons.receipt_long),
-            label: 'transactions'.tr(ref),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.flag_outlined),
-            selectedIcon: const Icon(Icons.flag),
-            label: 'goals'.tr(ref),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.subscriptions_outlined),
-            selectedIcon: const Icon(Icons.subscriptions),
-            label: 'subscriptions_title'.tr(ref),
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: (index) {
+            if (_currentIndex != index) {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _previousIndex = _currentIndex;
+                _currentIndex = index;
+              });
+            }
+          },
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.dashboard_outlined),
+              selectedIcon: const Icon(Icons.dashboard_rounded),
+              label: 'summary'.tr(ref),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long_rounded),
+              label: 'transactions'.tr(ref),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.flag_outlined),
+              selectedIcon: const Icon(Icons.flag_rounded),
+              label: 'goals'.tr(ref),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.subscriptions_outlined),
+              selectedIcon: const Icon(Icons.subscriptions_rounded),
+              label: 'subscriptions_title'.tr(ref),
+            ),
+          ],
+        ),
       ),
     );
   }

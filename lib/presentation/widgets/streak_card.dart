@@ -1,9 +1,12 @@
 import 'package:family_budget_app/core/theme/app_theme.dart';
+import 'package:family_budget_app/core/utils/app_motion.dart';
 import 'package:family_budget_app/domain/entities/streak_data.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
 import 'package:family_budget_app/presentation/providers/streak_provider.dart';
+import 'package:family_budget_app/presentation/widgets/animated_flame.dart';
 import 'package:family_budget_app/presentation/widgets/streak_detail_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Dashboard üstünde yer alan kompakt Günlük Seri, 7 günlük halka şeridi
@@ -15,6 +18,7 @@ class StreakCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eval = ref.watch(streakEvaluationProvider);
     final theme = Theme.of(context);
+    const emberColor = Color(0xFFF97316);
 
     final Color statusColor;
     final String statusLabel;
@@ -22,44 +26,40 @@ class StreakCard extends ConsumerWidget {
       statusColor = AppTheme.incomeColor;
       statusLabel = 'streak_completed_today'.tr(ref);
     } else if (eval.atRiskToday) {
-      statusColor = Colors.deepOrange;
+      statusColor = emberColor;
       statusLabel = 'streak_keep_alive'.tr(ref);
     } else {
       statusColor = theme.colorScheme.onSurfaceVariant;
       statusLabel = 'streak_start_cta'.tr(ref);
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => showStreakDetailSheet(context, ref),
+    return TactileScale(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        showStreakDetailSheet(context, ref);
+      },
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Üst Satır: Alev + Seri Sayısı + Durum Rozeti ────────────
+              // ── Üst Satır: Canlı Alev + Seri Sayısı + Durum Rozeti ──────
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: (eval.currentStreak > 0
-                              ? Colors.deepOrange
-                              : theme.colorScheme.outline)
-                          .withValues(alpha: 0.16),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.local_fire_department_rounded,
-                      color: eval.currentStreak > 0
-                          ? Colors.deepOrange
-                          : theme.colorScheme.outline,
-                      size: 22,
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: AnimatedFlameIcon(
+                        size: 34,
+                        isActive: eval.currentStreak > 0,
+                        isAtRisk: eval.atRiskToday,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,8 +68,9 @@ class StreakCard extends ConsumerWidget {
                           eval.currentStreak > 0
                               ? '${eval.currentStreak} ${'streak_days'.tr(ref)}'
                               : 'streak_start_cta'.tr(ref),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
                           ),
                         ),
                         if (eval.longestStreak > 0)
@@ -86,11 +87,8 @@ class StreakCard extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.14),
+                      color: statusColor.withValues(alpha: 0.13),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: statusColor.withValues(alpha: 0.4),
-                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -98,7 +96,7 @@ class StreakCard extends ConsumerWidget {
                         if (eval.completedToday) ...[
                           Icon(
                             Icons.check_circle_rounded,
-                            size: 14,
+                            size: 13,
                             color: statusColor,
                           ),
                           const SizedBox(width: 4),
@@ -107,7 +105,7 @@ class StreakCard extends ConsumerWidget {
                           statusLabel,
                           style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                             color: statusColor,
                           ),
                         ),
@@ -128,21 +126,24 @@ class StreakCard extends ConsumerWidget {
 
               // ── Bugün Tamamlanmadıysa: "Bugün Harcama Yapmadım" ────────
               if (!eval.completedToday) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
+                      minimumSize: const Size(0, 40),
                       foregroundColor: AppTheme.incomeColor,
+                      backgroundColor:
+                          AppTheme.incomeColor.withValues(alpha: 0.08),
                       side: BorderSide(
-                        color: AppTheme.incomeColor.withValues(alpha: 0.55),
+                        color: AppTheme.incomeColor.withValues(alpha: 0.35),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     onPressed: () async {
+                      HapticFeedback.lightImpact();
                       await ref
                           .read(streakProvider.notifier)
                           .checkInNoSpendToday();
@@ -155,7 +156,7 @@ class StreakCard extends ConsumerWidget {
                         );
                       }
                     },
-                    icon: const Icon(Icons.eco_outlined, size: 17),
+                    icon: const Icon(Icons.eco_rounded, size: 17),
                     label: Text('streak_no_spend_btn'.tr(ref)),
                   ),
                 ),
@@ -176,6 +177,8 @@ class _WeekDayPill extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final hairline = AppTheme.hairlineBorder(context);
+    const emberColor = Color(0xFFF97316);
 
     final Color bg;
     final Color border;
@@ -183,8 +186,8 @@ class _WeekDayPill extends ConsumerWidget {
 
     switch (day.status) {
       case WeekDayState.completed:
-        bg = Colors.deepOrange;
-        border = Colors.deepOrange;
+        bg = emberColor;
+        border = emberColor;
         icon = const Icon(Icons.check_rounded, size: 15, color: Colors.white);
         break;
       case WeekDayState.noSpend:
@@ -193,25 +196,31 @@ class _WeekDayPill extends ConsumerWidget {
         icon = const Icon(Icons.eco_rounded, size: 14, color: Colors.white);
         break;
       case WeekDayState.frozen:
-        bg = Colors.lightBlue.withValues(alpha: 0.2);
-        border = Colors.lightBlue;
-        icon = const Icon(Icons.ac_unit_rounded,
-            size: 14, color: Colors.lightBlue);
+        bg = AppTheme.investmentColor.withValues(alpha: 0.16);
+        border = AppTheme.investmentColor;
+        icon = const Icon(
+          Icons.ac_unit_rounded,
+          size: 14,
+          color: AppTheme.investmentColor,
+        );
         break;
       case WeekDayState.todayPending:
-        bg = Colors.deepOrange.withValues(alpha: 0.1);
-        border = Colors.deepOrange;
-        icon = const Icon(Icons.local_fire_department_outlined,
-            size: 14, color: Colors.deepOrange);
+        bg = emberColor.withValues(alpha: 0.1);
+        border = emberColor;
+        icon = const Icon(
+          Icons.local_fire_department_outlined,
+          size: 14,
+          color: emberColor,
+        );
         break;
       case WeekDayState.missed:
-        bg = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35);
-        border = theme.colorScheme.outlineVariant.withValues(alpha: 0.5);
+        bg = theme.colorScheme.onSurface.withValues(alpha: 0.04);
+        border = hairline;
         icon = null;
         break;
       case WeekDayState.future:
         bg = Colors.transparent;
-        border = theme.colorScheme.outlineVariant.withValues(alpha: 0.35);
+        border = hairline;
         icon = null;
         break;
     }
@@ -219,9 +228,10 @@ class _WeekDayPill extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 30,
-          height: 30,
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: 31,
+          height: 31,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: bg,
@@ -230,16 +240,16 @@ class _WeekDayPill extends ConsumerWidget {
           ),
           child: icon,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Text(
           'weekday_${day.weekday}'.tr(ref),
           style: theme.textTheme.labelSmall?.copyWith(
             fontSize: 10.5,
             fontWeight: day.status == WeekDayState.todayPending
-                ? FontWeight.bold
+                ? FontWeight.w700
                 : FontWeight.w500,
             color: day.status == WeekDayState.todayPending
-                ? Colors.deepOrange
+                ? emberColor
                 : theme.colorScheme.onSurfaceVariant,
           ),
         ),
@@ -248,7 +258,7 @@ class _WeekDayPill extends ConsumerWidget {
   }
 }
 
-/// İşlemler ekranı AppBar'ında gösterilen kompakt alev seri rozeti.
+/// AppBar'da gösterilen canlı alevli kompakt seri rozeti.
 class StreakAppBarBadge extends ConsumerWidget {
   const StreakAppBarBadge({super.key});
 
@@ -256,42 +266,39 @@ class StreakAppBarBadge extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eval = ref.watch(streakEvaluationProvider);
     final active = eval.completedToday;
+    const emberColor = Color(0xFFEA580C);
+    final accent = active ? emberColor : AppTheme.debtColor;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => showStreakDetailSheet(context, ref),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: (active ? Colors.deepOrange : Colors.amber.shade700)
-                .withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: (active ? Colors.deepOrange : Colors.amber.shade700)
-                  .withValues(alpha: 0.5),
+    return TactileScale(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        showStreakDetailSheet(context, ref);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: accent.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedFlameIcon(
+              size: 18,
+              isActive: eval.currentStreak > 0,
+              isAtRisk: eval.atRiskToday,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                size: 16,
-                color: active ? Colors.deepOrange : Colors.amber.shade700,
+            const SizedBox(width: 4),
+            Text(
+              '${eval.currentStreak}',
+              style: AppTheme.tabularStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: accent,
               ),
-              const SizedBox(width: 3),
-              Text(
-                '${eval.currentStreak}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: active ? Colors.deepOrange : Colors.amber.shade700,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

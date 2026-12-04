@@ -34,10 +34,8 @@ class AccountProfileScreen extends ConsumerWidget {
                     GestureDetector(
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Profil fotoğrafı güncelleme yakında eklenecek!',
-                            ),
+                          SnackBar(
+                            content: Text('profile_photo_coming_soon'.tr(ref)),
                           ),
                         );
                       },

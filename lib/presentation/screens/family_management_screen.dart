@@ -53,14 +53,20 @@ class _FamilyManagementScreenState
       if (mounted) {
         setState(() => _familyCode = code);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Aile oluşturuldu! Kod: $code'), backgroundColor: Colors.green),
+          SnackBar(
+            content: Text('${'family_created_code'.tr(ref)} $code'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${'error'.tr(ref)} $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -75,17 +81,20 @@ class _FamilyManagementScreenState
       _fetchFamilyCode();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aileye başarıyla katıldınız!'),
+          SnackBar(
+            content: Text('joined_family_success'.tr(ref)),
             backgroundColor: Colors.green,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${'error'.tr(ref)} $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -99,14 +108,17 @@ class _FamilyManagementScreenState
       setState(() => _familyCode = null);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Aileden ayrıldınız.')),
+          SnackBar(content: Text('left_family'.tr(ref))),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${'error'.tr(ref)} $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -134,43 +146,38 @@ class _FamilyManagementScreenState
         children: [
           const Icon(Icons.family_restroom, size: 80, color: Colors.grey),
           const SizedBox(height: 24),
-          const Text(
-            'Henüz bir aileye katılmadınız.',
+          Text(
+            'no_family_yet'.tr(ref),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18),
+            style: const TextStyle(fontSize: 18),
           ),
           const SizedBox(height: 32),
-          ElevatedButton.icon(
+          FilledButton.icon(
             icon: const Icon(Icons.add),
-            label: const Text('Yeni Aile Kur'),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.all(16),
-              textStyle: const TextStyle(fontSize: 16),
-            ),
+            label: Text('create_new_family'.tr(ref)),
             onPressed: _createFamily,
           ),
           const SizedBox(height: 32),
           const Divider(),
           const SizedBox(height: 32),
-          const Text(
-            'Veya Davet Kodu İle Katıl',
+          Text(
+            'or_join_with_code'.tr(ref),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _codeController,
-            decoration: const InputDecoration(
-              labelText: 'Davet Kodu',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.qr_code),
+            decoration: InputDecoration(
+              labelText: 'invite_code'.tr(ref),
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.qr_code),
             ),
             textCapitalization: TextCapitalization.characters,
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
+          FilledButton(
             onPressed: _joinFamily,
-            style: ElevatedButton.styleFrom(padding: const EdgeInsets.all(16)),
-            child: const Text('Katıl'),
+            child: Text('join'.tr(ref)),
           ),
         ],
       ),
@@ -184,38 +191,39 @@ class _FamilyManagementScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
-            elevation: 4,
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 children: [
-                  const Text(
-                    'Aileniz',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Text(
+                    'your_family'.tr(ref),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   const Icon(Icons.check_circle, size: 64, color: Colors.green),
                   const SizedBox(height: 16),
                   if (_familyCode != null)
                     Text(
-                      'Davet Kodu: $_familyCode',
+                      '${'invite_code'.tr(ref)}: $_familyCode',
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.orange,
                       ),
                     ),
                   const SizedBox(height: 24),
-                  ElevatedButton.icon(
+                  FilledButton.icon(
                     icon: const Icon(Icons.share),
-                    label: const Text('Davet Linkini Paylaş'),
+                    label: Text('share_invite_link'.tr(ref)),
                     onPressed: () {
                       if (_familyCode != null) {
                         SharePlus.instance.share(
                           ShareParams(
                             text:
-                                'Seni Aile Bütçesi uygulamasına davet ediyorum! '
-                                'Davet linkin: '
+                                '${'family_invite_share_text'.tr(ref)} '
                                 'familybudget://join?code=$_familyCode',
                           ),
                         );
@@ -227,14 +235,13 @@ class _FamilyManagementScreenState
             ),
           ),
           const Spacer(),
-          ElevatedButton(
+          FilledButton(
             onPressed: _leaveFamily,
-            style: ElevatedButton.styleFrom(
+            style: FilledButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.all(16),
             ),
-            child: const Text('Aileden Ayrıl'),
+            child: Text('leave_family'.tr(ref)),
           ),
         ],
       ),

@@ -106,10 +106,10 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('${goal.title} İçin Para Ekle'),
+          title: Text('${'add_money_for'.tr(ref)}: ${goal.title}'),
           content: TextField(
             controller: amountController,
-            decoration: const InputDecoration(hintText: 'Miktar girin'),
+            decoration: InputDecoration(hintText: 'enter_amount_hint'.tr(ref)),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           actions: [
@@ -147,121 +147,252 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     final goalState = ref.watch(goalProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('goals'.tr(ref)),
-        elevation: 0,
-      ),
+      backgroundColor: Colors.transparent,
       body: goalState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(child: Text('${'error'.tr(ref)} $err')),
         data: (goals) {
-          if (goals.isEmpty) {
-            return Center(child: Text('no_goals'.tr(ref)));
-          }
           return RefreshIndicator(
             onRefresh: () async {
               await ref.read(goalProvider.notifier).loadGoals();
             },
-            child: ListView.builder(
-              itemCount: goals.length,
-              itemBuilder: (context, index) {
-                final goal = goals[index];
-                return Dismissible(
-                  key: Key(goal.id.toString()),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) {
-                    ref.read(goalProvider.notifier).deleteGoal(goal.id!);
-                  },
-                  child: Card(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                goal.title,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.add_circle,
-                                  color: AppTheme.incomeColor,
-                                ),
-                                onPressed: () => checkGuestAndProceed(
-                                  context,
-                                  ref,
-                                  () => _showAddProgressDialog(goal),
-                                ),
-                                tooltip: 'add_savings'.tr(ref),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: goal.progressPercentage,
-                            backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                            color: AppTheme.incomeColor,
-                            minHeight: 10,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${formatter.format(goal.currentAmount)} / ${formatter.format(goal.targetAmount)}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                '%${(goal.progressPercentage * 100).toStringAsFixed(1)}',
-                                style: const TextStyle(
-                                  color: AppTheme.incomeColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Kalan: ${formatter.format(goal.remainingAmount)}',
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 16, 8),
+                    child: Text(
+                      'goals'.tr(ref),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+                if (goals.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: AppTheme.incomeColor
+                                    .withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Icon(
+                                Icons.flag_outlined,
+                                size: 30,
+                                color: AppTheme.incomeColor,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              'no_goals'.tr(ref),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final goal = goals[index];
+                          final pct =
+                              (goal.progressPercentage.clamp(0.0, 1.0) * 100);
+                          return Dismissible(
+                            key: Key('goal_${goal.id ?? index}'),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.expenseColor,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 22),
+                              child: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.white,
+                              ),
+                            ),
+                            onDismissed: (_) {
+                              ref.read(goalProvider.notifier).deleteGoal(goal.id!);
+                            },
+                            child: Card(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 38,
+                                          height: 38,
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.incomeColor
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                          ),
+                                          child: const Icon(
+                                            Icons.flag_rounded,
+                                            color: AppTheme.incomeColor,
+                                            size: 20,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            goal.title,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.titleSmall
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                        FilledButton.tonalIcon(
+                                          style: FilledButton.styleFrom(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                            ),
+                                          ),
+                                          onPressed: () => checkGuestAndProceed(
+                                            context,
+                                            ref,
+                                            () => _showAddProgressDialog(goal),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.add_rounded,
+                                            size: 16,
+                                          ),
+                                          label: Text(
+                                            'add'.tr(ref),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 14),
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        end: goal.progressPercentage
+                                            .clamp(0.0, 1.0),
+                                      ),
+                                      duration:
+                                          const Duration(milliseconds: 420),
+                                      curve: Curves.easeOutCubic,
+                                      builder: (context, val, _) {
+                                        return ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          child: LinearProgressIndicator(
+                                            value: val,
+                                            backgroundColor: theme
+                                                .colorScheme.onSurface
+                                                .withValues(alpha: 0.08),
+                                            color: AppTheme.incomeColor,
+                                            minHeight: 9,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          '${formatter.format(goal.currentAmount)} / ${formatter.format(goal.targetAmount)}',
+                                          style: AppTheme.tabularStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.incomeColor
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            '%${pct.toStringAsFixed(0)}',
+                                            style: AppTheme.tabularStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppTheme.incomeColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${'remaining_label'.tr(ref)}: ${formatter.format(goal.remainingAmount)}',
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        childCount: goals.length,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => checkGuestAndProceed(context, ref, _showAddDialog),
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add_rounded),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:family_budget_app/domain/entities/streak_data.dart';
 import 'package:family_budget_app/presentation/providers/current_day_provider.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
 import 'package:family_budget_app/presentation/providers/streak_provider.dart';
+import 'package:family_budget_app/presentation/widgets/animated_flame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -112,7 +113,7 @@ class _StreakDetailSheetState extends ConsumerState<_StreakDetailSheet> {
                     ),
                     const Spacer(),
                     Text(
-                      'now',
+                      'now'.tr(ref),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.outline,
                       ),
@@ -137,7 +138,7 @@ class _StreakDetailSheetState extends ConsumerState<_StreakDetailSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('OK'),
+              child: Text('ok'.tr(ref)),
             ),
           ],
         );
@@ -186,10 +187,10 @@ class _StreakDetailSheetState extends ConsumerState<_StreakDetailSheet> {
               // Başlık
               Row(
                 children: [
-                  const Icon(
-                    Icons.local_fire_department_rounded,
-                    color: Colors.deepOrange,
-                    size: 26,
+                  AnimatedFlameIcon(
+                    size: 32,
+                    isActive: eval.currentStreak > 0,
+                    isAtRisk: eval.atRiskToday,
                   ),
                   const SizedBox(width: 8),
                   Text(

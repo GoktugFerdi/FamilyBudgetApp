@@ -6,6 +6,7 @@ import 'package:family_budget_app/domain/entities/transaction.dart';
 import 'package:family_budget_app/presentation/providers/auth_provider.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
 import 'package:family_budget_app/presentation/providers/transaction_provider.dart';
+import 'package:family_budget_app/presentation/widgets/animated_receipt_scanner.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,12 +57,11 @@ Future<void> showReceiptScannerFlow(
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(
-                    Icons.document_scanner_rounded,
-                    color: AppTheme.investmentColor,
-                    size: 24,
+                  AnimatedReceiptScannerIcon(
+                    size: 30,
+                    color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,28 +189,40 @@ Future<void> showReceiptScannerFlow(
   final picked = await scanner.pickReceiptImage(source);
   if (picked == null || !context.mounted) return;
 
-  // Tarama yükleme göstergesi
+  // Canlı lazer tarama yükleme göstergesi
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (loadingCtx) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 18),
-            Expanded(
-              child: Text(
-                'scanning_receipt'.tr(ref),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+    builder: (loadingCtx) {
+      final loadingTheme = Theme.of(loadingCtx);
+      return PopScope(
+        canPop: false,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          content: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedReceiptScannerIcon(
+                  size: 64,
+                  color: loadingTheme.colorScheme.primary,
+                  duration: const Duration(milliseconds: 1450),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'scanning_receipt'.tr(ref),
+                  textAlign: TextAlign.center,
+                  style: loadingTheme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   ReceiptScanOutcome outcome;

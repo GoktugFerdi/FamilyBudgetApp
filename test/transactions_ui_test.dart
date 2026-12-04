@@ -97,7 +97,7 @@ void main() {
     ];
 
     await tester.pumpWidget(wrapWithProviders(const TransactionsScreen(), items));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Bugünün İşlemleri'), findsOneWidget);
     expect(find.text('Bugünkü Kahve'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
     ];
 
     await tester.pumpWidget(wrapWithProviders(const TransactionsScreen(), items));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Bugün henüz işlem girilmedi.'), findsOneWidget);
     expect(find.text('Geçmiş İşlemlere Göz At'), findsOneWidget);

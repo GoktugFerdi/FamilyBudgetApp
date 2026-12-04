@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// Bugün veya Geçmiş ekranında seçilen zaman diliminin Gelir / Gider / Net
-/// özetini kompakt ve okunaklı şekilde gösteren kart.
+/// özetini rafine fintech tipografisiyle gösteren kart.
 class DailySummaryStrip extends ConsumerWidget {
   final String headerLabel;
   final List<TransactionEntity> transactions;
@@ -24,14 +24,15 @@ class DailySummaryStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final borderColor = AppTheme.hairlineBorder(context);
     final income = getTotalIncome(transactions);
     final expense = getTotalExpense(transactions);
     final net = getNetBalance(transactions);
 
     return Card(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -51,52 +52,47 @@ class DailySummaryStrip extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${transactions.length} ${'transaction_count'.tr(ref)}',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: _MetricColumn(
                     label: 'income'.tr(ref),
-                    value: _currencyFormatter.format(income),
+                    amount: income,
+                    formatter: _currencyFormatter,
                     color: AppTheme.incomeColor,
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 28,
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
-                ),
+                Container(width: 1, height: 32, color: borderColor),
                 Expanded(
                   child: _MetricColumn(
                     label: 'expense'.tr(ref),
-                    value: _currencyFormatter.format(expense),
+                    amount: expense,
+                    formatter: _currencyFormatter,
                     color: AppTheme.expenseColor,
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 28,
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
-                ),
+                Container(width: 1, height: 32, color: borderColor),
                 Expanded(
                   child: _MetricColumn(
                     label: 'pdf_net'.tr(ref),
-                    value: _currencyFormatter.format(net),
+                    amount: net,
+                    formatter: _currencyFormatter,
                     color:
                         net >= 0 ? AppTheme.incomeColor : AppTheme.expenseColor,
                   ),
@@ -112,12 +108,14 @@ class DailySummaryStrip extends ConsumerWidget {
 
 class _MetricColumn extends StatelessWidget {
   final String label;
-  final String value;
+  final double amount;
+  final NumberFormat formatter;
   final Color color;
 
   const _MetricColumn({
     required this.label,
-    required this.value,
+    required this.amount,
+    required this.formatter,
     required this.color,
   });
 
@@ -125,26 +123,49 @@ class _MetricColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(
         children: [
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: amount),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutQuart,
+            builder: (context, val, _) {
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatter.format(val),
+                  style: AppTheme.tabularStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

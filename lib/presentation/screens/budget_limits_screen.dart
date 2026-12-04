@@ -54,7 +54,10 @@ class _BudgetLimitsScreenState extends ConsumerState<BudgetLimitsScreen> {
     notifier.updateLimit(TimeFilter.yearly, parseOrNull(_yearlyController.text));
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Limitler başarıyla kaydedildi!'), backgroundColor: Colors.green),
+      SnackBar(
+        content: Text('limits_saved'.tr(ref)),
+        backgroundColor: Colors.green,
+      ),
     );
     Navigator.pop(context);
   }
@@ -74,18 +77,21 @@ class _BudgetLimitsScreenState extends ConsumerState<BudgetLimitsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Bütçe disiplinini sağlamak için kendine harcama sınırları koy. Boş bıraktığın alanlarda limit uygulanmaz.',
-            style: TextStyle(color: Colors.grey, fontSize: 14),
+          Text(
+            'budget_limits_intro'.tr(ref),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 14,
+            ),
           ),
           const SizedBox(height: 24),
-          _buildLimitField('${'daily'.tr(ref)} Limit (₺)', _dailyController, Icons.today),
+          _buildLimitField('${'daily'.tr(ref)} ${'limit_word'.tr(ref)} (₺)', _dailyController, Icons.today),
           const SizedBox(height: 16),
-          _buildLimitField('${'weekly'.tr(ref)} Limit (₺)', _weeklyController, Icons.view_week),
+          _buildLimitField('${'weekly'.tr(ref)} ${'limit_word'.tr(ref)} (₺)', _weeklyController, Icons.view_week),
           const SizedBox(height: 16),
-          _buildLimitField('${'monthly'.tr(ref)} Limit (₺)', _monthlyController, Icons.calendar_month),
+          _buildLimitField('${'monthly'.tr(ref)} ${'limit_word'.tr(ref)} (₺)', _monthlyController, Icons.calendar_month),
           const SizedBox(height: 16),
-          _buildLimitField('${'yearly'.tr(ref)} Limit (₺)', _yearlyController, Icons.calendar_today),
+          _buildLimitField('${'yearly'.tr(ref)} ${'limit_word'.tr(ref)} (₺)', _yearlyController, Icons.calendar_today),
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: () => checkGuestAndProceed(context, ref, _saveLimits),

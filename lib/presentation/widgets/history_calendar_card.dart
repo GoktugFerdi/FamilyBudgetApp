@@ -49,15 +49,18 @@ class HistoryCalendarCard extends ConsumerWidget {
         : theme.colorScheme.primary;
     final Color selectedFg =
         ThemeData.estimateBrightnessForColor(selectedBg) == Brightness.dark
-            ? Colors.white
-            : Colors.black87;
+        ? Colors.white
+        : Colors.black87;
     final Color todayBorder = isDark
         ? theme.colorScheme.secondary
         : theme.colorScheme.primary;
 
     final firstOfMonth = DateTime(focusedMonth.year, focusedMonth.month, 1);
-    final daysInMonth =
-        DateTime(focusedMonth.year, focusedMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(
+      focusedMonth.year,
+      focusedMonth.month + 1,
+      0,
+    ).day;
     // Pazartesi = 0 ... Pazar = 6
     final leadingEmptyCells = firstOfMonth.weekday - 1;
     final totalCells = leadingEmptyCells + daysInMonth;
@@ -154,82 +157,105 @@ class HistoryCalendarCard extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
 
-            // ── Gün Izgarası ───────────────────────────────────────────────
-            Column(
-              children: List.generate(rowCount, (row) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 1),
-                  child: Row(
-                    children: List.generate(7, (col) {
-                      final cellIndex = row * 7 + col;
-                      final dayNumber = cellIndex - leadingEmptyCells + 1;
-                      if (dayNumber < 1 || dayNumber > daysInMonth) {
-                        return const Expanded(child: SizedBox(height: 34));
-                      }
+            // ── Gün Izgarası (Ay Değişiminde Yumuşak Geçiş) ────────────────
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              switchInCurve: Curves.easeOutQuart,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.03, 0),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: Column(
+                key: ValueKey<String>(
+                  '${focusedMonth.year}-${focusedMonth.month}',
+                ),
+                children: List.generate(rowCount, (row) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Row(
+                      children: List.generate(7, (col) {
+                        final cellIndex = row * 7 + col;
+                        final dayNumber = cellIndex - leadingEmptyCells + 1;
+                        if (dayNumber < 1 || dayNumber > daysInMonth) {
+                          return const Expanded(child: SizedBox(height: 34));
+                        }
 
-                      final cellDate = DateTime(
-                        focusedMonth.year,
-                        focusedMonth.month,
-                        dayNumber,
-                      );
-                      final isSelected = highlightSelectedDay &&
-                          isSameCalendarDay(cellDate, selectedDate);
-                      final isToday = isSameCalendarDay(cellDate, today);
-                      final typesOnDay = activeDays[dayNumber];
+                        final cellDate = DateTime(
+                          focusedMonth.year,
+                          focusedMonth.month,
+                          dayNumber,
+                        );
+                        final isSelected =
+                            highlightSelectedDay &&
+                            isSameCalendarDay(cellDate, selectedDate);
+                        final isToday = isSameCalendarDay(cellDate, today);
+                        final typesOnDay = activeDays[dayNumber];
 
-                      return Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => onDaySelected(cellDate),
-                          child: SizedBox(
-                            height: 34,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 25,
-                                  height: 25,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? selectedBg : null,
-                                    shape: BoxShape.circle,
-                                    border: !isSelected && isToday
-                                        ? Border.all(
-                                            color: todayBorder,
-                                            width: 1.5,
-                                          )
-                                        : null,
-                                  ),
-                                  child: Text(
-                                    '$dayNumber',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected || isToday
-                                          ? FontWeight.bold
-                                          : FontWeight.w500,
+                        return Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => onDaySelected(cellDate),
+                            child: SizedBox(
+                              height: 34,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 190),
+                                    curve: Curves.easeOutCubic,
+                                    width: 25,
+                                    height: 25,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
                                       color: isSelected
-                                          ? selectedFg
-                                          : theme.colorScheme.onSurface,
+                                          ? selectedBg
+                                          : Colors.transparent,
+                                      shape: BoxShape.circle,
+                                      border: !isSelected && isToday
+                                          ? Border.all(
+                                              color: todayBorder,
+                                              width: 1.5,
+                                            )
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      '$dayNumber',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: isSelected || isToday
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? selectedFg
+                                            : theme.colorScheme.onSurface,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                SizedBox(
-                                  height: 4.5,
-                                  child: typesOnDay == null ||
-                                          typesOnDay.isEmpty
-                                      ? null
-                                      : _ActivityDots(types: typesOnDay),
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  SizedBox(
+                                    height: 4.5,
+                                    child:
+                                        typesOnDay == null || typesOnDay.isEmpty
+                                        ? null
+                                        : _ActivityDots(types: typesOnDay),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
-                  ),
-                );
-              }),
+                        );
+                      }),
+                    ),
+                  );
+                }),
+              ),
             ),
           ],
         ),
@@ -261,8 +287,10 @@ class _ActivityDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ordered =
-        _displayOrder.where(types.contains).take(3).toList(growable: false);
+    final ordered = _displayOrder
+        .where(types.contains)
+        .take(3)
+        .toList(growable: false);
 
     return Row(
       mainAxisSize: MainAxisSize.min,

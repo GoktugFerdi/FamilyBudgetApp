@@ -264,10 +264,44 @@ class _EmptyBankDebtNotifier extends StateNotifier<AsyncValue<List<BankDebtEntit
 class _EmptySubscriptionNotifier
     extends StateNotifier<AsyncValue<List<Subscription>>>
     implements SubscriptionNotifier {
-  _EmptySubscriptionNotifier() : super(const AsyncValue.data([]));
+  _EmptySubscriptionNotifier()
+      : super(
+          AsyncValue.data([
+            Subscription(
+              id: 'sub-1',
+              userId: 'demo-user',
+              title: 'Spotify Duo',
+              amount: 99.99,
+              cycle: 'monthly',
+              createdAt: DateTime.now(),
+            ),
+            Subscription(
+              id: 'sub-2',
+              userId: 'demo-user',
+              title: 'YouTube Premium Aile',
+              amount: 159.99,
+              cycle: 'monthly',
+              createdAt: DateTime.now(),
+            ),
+          ]),
+        );
 
   @override
   Future<void> loadSubscriptions() async {}
+
+  @override
+  Future<void> addSubscription(Subscription sub) async {
+    final current = List<Subscription>.from(state.valueOrNull ?? []);
+    current.add(sub);
+    state = AsyncValue.data(current);
+  }
+
+  @override
+  Future<void> deleteSubscription(String id) async {
+    final current = List<Subscription>.from(state.valueOrNull ?? []);
+    current.removeWhere((s) => s.id == id);
+    state = AsyncValue.data(current);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -275,10 +309,57 @@ class _EmptySubscriptionNotifier
 
 class _EmptyGoalNotifier extends StateNotifier<AsyncValue<List<GoalEntity>>>
     implements GoalNotifier {
-  _EmptyGoalNotifier() : super(const AsyncValue.data([]));
+  _EmptyGoalNotifier()
+      : super(
+          AsyncValue.data([
+            GoalEntity(
+              id: 1,
+              title: 'Acil Durum Fonu',
+              targetAmount: 100000,
+              currentAmount: 64500,
+              deadline: DateTime.now().add(const Duration(days: 180)),
+            ),
+            GoalEntity(
+              id: 2,
+              title: 'Yaz Tatili Birikimi',
+              targetAmount: 45000,
+              currentAmount: 18200,
+              deadline: DateTime.now().add(const Duration(days: 120)),
+            ),
+          ]),
+        );
 
   @override
   Future<void> loadGoals() async {}
+
+  @override
+  Future<void> addGoal(GoalEntity goal) async {
+    final current = List<GoalEntity>.from(state.valueOrNull ?? []);
+    current.add(goal);
+    state = AsyncValue.data(current);
+  }
+
+  @override
+  Future<void> updateGoalProgress(int id, double newAmount) async {
+    final current = (state.valueOrNull ?? []).map((g) {
+      if (g.id != id) return g;
+      return GoalEntity(
+        id: g.id,
+        title: g.title,
+        targetAmount: g.targetAmount,
+        currentAmount: newAmount,
+        deadline: g.deadline,
+      );
+    }).toList();
+    state = AsyncValue.data(current);
+  }
+
+  @override
+  Future<void> deleteGoal(int id) async {
+    final current = List<GoalEntity>.from(state.valueOrNull ?? []);
+    current.removeWhere((g) => g.id == id);
+    state = AsyncValue.data(current);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
