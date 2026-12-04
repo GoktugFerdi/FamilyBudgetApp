@@ -6,6 +6,7 @@ import 'package:family_budget_app/presentation/screens/transaction_history_scree
 import 'package:family_budget_app/presentation/widgets/daily_summary_strip.dart';
 import 'package:family_budget_app/presentation/widgets/history_calendar_card.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/streak_card.dart';
 import 'package:family_budget_app/presentation/widgets/transaction_card.dart';
 import 'package:family_budget_app/presentation/widgets/transaction_form_sheet.dart';
 import 'package:flutter/material.dart';
@@ -73,6 +74,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         title: Text('today_transactions'.tr(ref)),
         elevation: 0,
         actions: [
+          const StreakAppBarBadge(),
           IconButton(
             icon: const Icon(Icons.history_rounded),
             tooltip: 'past_transactions'.tr(ref),

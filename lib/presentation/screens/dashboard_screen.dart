@@ -7,6 +7,7 @@ import 'package:family_budget_app/presentation/providers/language_provider.dart'
 import 'package:family_budget_app/presentation/providers/auth_provider.dart';
 import 'package:family_budget_app/core/utils/pdf_generator.dart';
 import 'package:family_budget_app/presentation/providers/transaction_provider.dart';
+import 'package:family_budget_app/presentation/widgets/streak_card.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,6 +152,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                // Günlük Seri & Alışkanlık Kartı
+                const StreakCard(),
+
                 // Zaman Filtresi
                 SegmentedButton<TimeFilter>(
                   segments: [

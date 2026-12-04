@@ -1,14 +1,19 @@
+import 'package:family_budget_app/core/services/streak_reminder_service.dart';
 import 'package:family_budget_app/data/repositories/transaction_repository.dart';
 import 'package:family_budget_app/domain/entities/bank_debt.dart';
 import 'package:family_budget_app/domain/entities/budget_limits.dart';
 import 'package:family_budget_app/domain/entities/goal.dart';
+import 'package:family_budget_app/domain/entities/streak_data.dart';
 import 'package:family_budget_app/domain/entities/subscription.dart';
 import 'package:family_budget_app/domain/entities/transaction.dart';
 import 'package:family_budget_app/main.dart';
 import 'package:family_budget_app/presentation/providers/auth_provider.dart';
 import 'package:family_budget_app/presentation/providers/bank_debt_provider.dart';
 import 'package:family_budget_app/presentation/providers/budget_limit_provider.dart';
+import 'package:family_budget_app/presentation/providers/current_day_provider.dart';
 import 'package:family_budget_app/presentation/providers/goal_provider.dart';
+import 'package:family_budget_app/presentation/providers/language_provider.dart';
+import 'package:family_budget_app/presentation/providers/streak_provider.dart';
 import 'package:family_budget_app/presentation/providers/subscription_provider.dart';
 import 'package:family_budget_app/presentation/providers/transaction_provider.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +35,38 @@ void main() {
         subscriptionProvider.overrideWith((ref) => _EmptySubscriptionNotifier()),
         goalProvider.overrideWith((ref) => _EmptyGoalNotifier()),
         budgetLimitProvider.overrideWith((ref) => _EmptyBudgetLimitNotifier()),
+        streakProvider.overrideWith((ref) {
+          final today = ref.read(currentDayProvider);
+          final seededActive = {
+            StreakEngine.dateKey(today.subtract(const Duration(days: 1))),
+            StreakEngine.dateKey(today.subtract(const Duration(days: 2))),
+            StreakEngine.dateKey(today.subtract(const Duration(days: 3))),
+          };
+          final seededNoSpend = {
+            StreakEngine.dateKey(today.subtract(const Duration(days: 2))),
+          };
+          final notifier = StreakNotifier(
+            userId: 'demo-user',
+            reminderService: StreakReminderService(),
+            getToday: () => ref.read(currentDayProvider),
+            getLang: () => ref.read(languageProvider),
+            enableCloudSync: false,
+            initialState: StreakData(
+              activeDateKeys: seededActive,
+              noSpendDateKeys: seededNoSpend,
+              longestStreak: 7,
+              freezeResetMonth: StreakEngine.monthKey(today),
+            ),
+          );
+          ref.listen<AsyncValue<List<TransactionEntity>>>(
+            transactionProvider,
+            (prev, next) {
+              next.whenData(notifier.syncFromTransactions);
+            },
+            fireImmediately: true,
+          );
+          return notifier;
+        }),
       ],
       child: const FamilyBudgetApp(),
     ),

@@ -17,6 +17,7 @@ import 'package:family_budget_app/presentation/screens/subscriptions_screen.dart
 import 'package:family_budget_app/presentation/screens/transaction_history_screen.dart';
 import 'package:family_budget_app/presentation/screens/transactions_screen.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/streak_detail_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -395,6 +396,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       builder: (context) => const TransactionHistoryScreen(),
                     ),
                   );
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: Colors.deepOrange,
+                ),
+                title: Text('streak_and_reminders'.tr(ref)),
+                onTap: () {
+                  Navigator.pop(context);
+                  showStreakDetailSheet(context, ref);
                 },
               ),
               ListTile(
