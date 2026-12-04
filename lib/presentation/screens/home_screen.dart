@@ -17,6 +17,7 @@ import 'package:family_budget_app/presentation/screens/subscriptions_screen.dart
 import 'package:family_budget_app/presentation/screens/transaction_history_screen.dart';
 import 'package:family_budget_app/presentation/screens/transactions_screen.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/receipt_review_sheet.dart';
 import 'package:family_budget_app/presentation/widgets/streak_detail_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -395,6 +396,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     MaterialPageRoute(
                       builder: (context) => const TransactionHistoryScreen(),
                     ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.document_scanner_rounded,
+                  color: AppTheme.investmentColor,
+                ),
+                title: Text('scan_receipt'.tr(ref)),
+                onTap: () {
+                  Navigator.pop(context);
+                  checkGuestAndProceed(
+                    context,
+                    ref,
+                    () => showReceiptScannerFlow(context, ref),
                   );
                 },
               ),

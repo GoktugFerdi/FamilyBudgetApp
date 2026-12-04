@@ -6,6 +6,7 @@ import 'package:family_budget_app/presentation/screens/transaction_history_scree
 import 'package:family_budget_app/presentation/widgets/daily_summary_strip.dart';
 import 'package:family_budget_app/presentation/widgets/history_calendar_card.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/receipt_review_sheet.dart';
 import 'package:family_budget_app/presentation/widgets/streak_card.dart';
 import 'package:family_budget_app/presentation/widgets/transaction_card.dart';
 import 'package:family_budget_app/presentation/widgets/transaction_form_sheet.dart';
@@ -222,14 +223,36 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'add_transaction'.tr(ref),
-        onPressed: () => checkGuestAndProceed(
-          context,
-          ref,
-          () => _openTransactionForm(),
-        ),
-        child: const Icon(Icons.add),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'scan_receipt_fab',
+            tooltip: 'scan_receipt'.tr(ref),
+            onPressed: () => checkGuestAndProceed(
+              context,
+              ref,
+              () => showReceiptScannerFlow(
+                context,
+                ref,
+                onSaved: _handleTransactionSaved,
+              ),
+            ),
+            child: const Icon(Icons.document_scanner_rounded),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+            heroTag: 'add_transaction_fab',
+            tooltip: 'add_transaction'.tr(ref),
+            onPressed: () => checkGuestAndProceed(
+              context,
+              ref,
+              () => _openTransactionForm(),
+            ),
+            child: const Icon(Icons.add),
+          ),
+        ],
       ),
     );
   }

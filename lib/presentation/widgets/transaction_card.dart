@@ -4,6 +4,7 @@ import 'package:family_budget_app/presentation/providers/auth_provider.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
 import 'package:family_budget_app/presentation/providers/transaction_provider.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
+import 'package:family_budget_app/presentation/widgets/transaction_detail_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -118,6 +119,12 @@ class TransactionCard extends ConsumerWidget {
         child: ListTile(
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          onTap: () => showTransactionDetailSheet(
+            context,
+            ref,
+            item: item,
+            onEdit: onEdit,
+          ),
           onLongPress: canEdit
               ? () => checkGuestAndProceed(context, ref, onEdit)
               : null,
@@ -125,11 +132,25 @@ class TransactionCard extends ConsumerWidget {
             backgroundColor: visuals.color.withValues(alpha: 0.16),
             child: Icon(visuals.icon, color: visuals.color, size: 22),
           ),
-          title: Text(
-            item.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          title: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if ((item.description ?? '').trim().isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.receipt_long_rounded,
+                  size: 15,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ],
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
