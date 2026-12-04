@@ -65,8 +65,8 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
       }
       if (_passwordController.text != _confirmPasswordController.text) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Şifreler uyuşmuyor!'),
+          SnackBar(
+            content: Text('passwords_do_not_match'.tr(ref)),
             backgroundColor: Colors.red,
           ),
         );
@@ -121,8 +121,8 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
     final email = _emailController.text.trim();
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lütfen önce e-posta adresinizi girin.'),
+        SnackBar(
+          content: Text('enter_email_first'.tr(ref)),
         ),
       );
       return;
@@ -131,10 +131,8 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
       await ref.read(authProvider.notifier).sendPasswordReset(email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.',
-            ),
+          SnackBar(
+            content: Text('password_reset_sent'.tr(ref)),
             backgroundColor: Colors.green,
           ),
         );
@@ -143,7 +141,7 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Hata: $e'),
+            content: Text('${'error'.tr(ref)} $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -171,9 +169,9 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
           const SizedBox(height: 16),
           TabBar(
             controller: _tabController,
-            tabs: const [
-              Tab(text: 'Giriş Yap'),
-              Tab(text: 'Kayıt Ol'),
+            tabs: [
+              Tab(text: 'login'.tr(ref)),
+              Tab(text: 'register'.tr(ref)),
             ],
             labelColor: Theme.of(context).colorScheme.primary,
             unselectedLabelColor: Colors.grey,
@@ -223,20 +221,15 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: _sendPasswordReset,
-                          child: const Text('Şifremi Unuttum?'),
+                          child: Text('forgot_password'.tr(ref)),
                         ),
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
                         width: double.infinity,
                         height: 50,
-                        child: ElevatedButton(
+                        child: FilledButton(
                           onPressed: _isLoading ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
                           child: _isLoading
                               ? const SizedBox(
                                   width: 24,
@@ -246,9 +239,9 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Giriş Yap',
-                                  style: TextStyle(
+                              : Text(
+                                  'login'.tr(ref),
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -303,10 +296,10 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
                       const SizedBox(height: 16),
                       TextField(
                         controller: _confirmPasswordController,
-                        decoration: const InputDecoration(
-                          labelText: 'Şifre Tekrar',
-                          prefixIcon: Icon(Icons.lock_outline),
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: 'confirm_password'.tr(ref),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          border: const OutlineInputBorder(),
                         ),
                         obscureText: true,
                       ),
@@ -314,13 +307,8 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
                       SizedBox(
                         width: double.infinity,
                         height: 50,
-                        child: ElevatedButton(
+                        child: FilledButton(
                           onPressed: _isLoading ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
                           child: _isLoading
                               ? const SizedBox(
                                   width: 24,
@@ -330,9 +318,9 @@ class _LoginWallBottomSheetState extends ConsumerState<LoginWallBottomSheet>
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Kayıt Ol',
-                                  style: TextStyle(
+                              : Text(
+                                  'register'.tr(ref),
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),

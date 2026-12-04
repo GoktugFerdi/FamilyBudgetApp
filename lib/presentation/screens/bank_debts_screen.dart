@@ -41,24 +41,27 @@ class _BankDebtsScreenState extends ConsumerState<BankDebtsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Yeni Borç Ekle',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Text(
+                    'new_debt'.tr(ref),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Banka / Alacaklı Adı',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: 'creditor_name'.tr(ref),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: amountController,
-                    decoration: const InputDecoration(
-                      labelText: 'Toplam Borç Miktarı (₺)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: '${'total_debt_amount'.tr(ref)} (₺)',
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -67,19 +70,19 @@ class _BankDebtsScreenState extends ConsumerState<BankDebtsScreen> {
                   const SizedBox(height: 16),
                   TextField(
                     controller: installmentController,
-                    decoration: const InputDecoration(
-                      labelText: 'Taksit Sayısı (İsteğe Bağlı)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: 'installment_count_optional'.tr(ref),
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 16),
                   ListTile(
-                    title: const Text('Son Ödeme Tarihi (İsteğe Bağlı)'),
+                    title: Text('due_date_optional'.tr(ref)),
                     subtitle: Text(
                       selectedDate != null
                           ? DateFormat('dd.MM.yyyy').format(selectedDate!)
-                          : 'Tarih Seçilmedi',
+                          : 'no_date_selected'.tr(ref),
                     ),
                     trailing: const Icon(Icons.calendar_today),
                     onTap: () async {
@@ -139,7 +142,7 @@ class _BankDebtsScreenState extends ConsumerState<BankDebtsScreen> {
         error: (err, stack) => Center(child: Text('${'error'.tr(ref)} $err')),
         data: (debts) {
           if (debts.isEmpty) {
-            return const Center(child: Text('Henüz borç eklenmedi.'));
+            return Center(child: Text('no_debts_yet'.tr(ref)));
           }
           return RefreshIndicator(
             onRefresh: () async {
@@ -179,12 +182,12 @@ class _BankDebtsScreenState extends ConsumerState<BankDebtsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Toplam: ${formatter.format(item.totalAmount)} (${item.installmentCount} Taksit)',
+                            '${'total_label'.tr(ref)}: ${formatter.format(item.totalAmount)} (${item.installmentCount} ${'installments_label'.tr(ref)})',
                           ),
                           if (item.dueDate != null)
                             Text(
-                              'Son Ödeme: ${DateFormat('dd.MM.yyyy').format(item.dueDate!)}',
-                              style: const TextStyle(color: Colors.orange),
+                              '${'due_date_label'.tr(ref)}: ${DateFormat('dd.MM.yyyy').format(item.dueDate!)}',
+                              style: const TextStyle(color: AppTheme.debtColor),
                             ),
                         ],
                       ),
