@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:family_budget_app/core/theme/app_theme.dart';
 import 'package:family_budget_app/core/theme/theme_provider.dart';
 import 'package:family_budget_app/presentation/providers/auth_provider.dart';
+import 'package:family_budget_app/presentation/providers/current_day_provider.dart';
 import 'package:family_budget_app/presentation/providers/language_provider.dart';
 import 'package:family_budget_app/presentation/screens/account_profile_screen.dart';
 import 'package:family_budget_app/presentation/screens/bank_debts_screen.dart';
@@ -13,6 +14,7 @@ import 'package:family_budget_app/presentation/screens/family_management_screen.
 import 'package:family_budget_app/presentation/screens/goals_screen.dart';
 import 'package:family_budget_app/presentation/screens/market_screen.dart';
 import 'package:family_budget_app/presentation/screens/subscriptions_screen.dart';
+import 'package:family_budget_app/presentation/screens/transaction_history_screen.dart';
 import 'package:family_budget_app/presentation/screens/transactions_screen.dart';
 import 'package:family_budget_app/presentation/widgets/login_wall_bottom_sheet.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +27,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
   late AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
@@ -33,7 +36,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initDeepLinks();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Ertesi gün arka plandan dönüldüğünde bugünün tarihini anında senkronize et
+      ref.read(currentDayProvider.notifier).refreshIfNeeded();
+    }
   }
 
   Future<void> _initDeepLinks() async {
@@ -84,6 +96,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _linkSubscription?.cancel();
     super.dispose();
   }
@@ -369,6 +382,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onTap: () {
                   Navigator.pop(context);
                   setState(() => _currentIndex = 0);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.history_rounded),
+                title: Text('past_transactions'.tr(ref)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const TransactionHistoryScreen(),
+                    ),
+                  );
                 },
               ),
               ListTile(

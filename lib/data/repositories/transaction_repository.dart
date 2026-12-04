@@ -52,6 +52,7 @@ class TransactionRepository {
           type: TransactionType.values[(data['type'] as int?) ?? 0],
           description: data['description'] as String?,
           creatorName: data['creatorName'] as String?,
+          createdBy: data['createdBy'] as String?,
         );
       }).toList();
 
@@ -78,6 +79,7 @@ class TransactionRepository {
         'type': newTransaction.type.index,
         'description': newTransaction.description,
         'creatorName': newTransaction.creatorName,
+        'createdBy': newTransaction.createdBy ?? userId, // Her zaman UID yazar
       });
 
       return newId;
@@ -87,10 +89,25 @@ class TransactionRepository {
     }
   }
 
-  Future<int> delete(int id) async {
+  /// Sahiplik kontrolü yaparak siler.
+  /// Kişisel planda her zaman siler.
+  /// Aile planında: createdBy null ise (eski kayıt) veya kendi kaydı ise siler.
+  Future<int> delete(int id, {String? requestingUserId}) async {
     final col = _collection;
     if (col == null) return 0;
     try {
+      if (activePlan == 'family' && requestingUserId != null) {
+        final doc = await col.doc(id.toString()).get();
+        if (doc.exists) {
+          final data = doc.data() as Map<String, dynamic>;
+          final createdBy = data['createdBy'] as String?;
+          // createdBy null ise eski kayıt — herkese açık sil izni
+          if (createdBy != null && createdBy != requestingUserId) {
+            debugPrint('Yetkilendirme hatasi: Baska kullanicinin kaydini silemezsiniz.');
+            return -1; // Yetki yok
+          }
+        }
+      }
       await col.doc(id.toString()).delete();
       return id;
     } catch (e) {
@@ -99,10 +116,22 @@ class TransactionRepository {
     }
   }
 
-  Future<int> update(TransactionEntity transaction) async {
+  /// Sahiplik kontrolü yaparak günceller.
+  Future<int> update(TransactionEntity transaction, {String? requestingUserId}) async {
     final col = _collection;
     if (col == null || transaction.id == null) return 0;
     try {
+      if (activePlan == 'family' && requestingUserId != null) {
+        final doc = await col.doc(transaction.id.toString()).get();
+        if (doc.exists) {
+          final data = doc.data() as Map<String, dynamic>;
+          final createdBy = data['createdBy'] as String?;
+          if (createdBy != null && createdBy != requestingUserId) {
+            debugPrint('Yetkilendirme hatasi: Baska kullanicinin kaydini guncelleyemezsiniz.');
+            return -1; // Yetki yok
+          }
+        }
+      }
       await col.doc(transaction.id.toString()).update({
         'title': transaction.title,
         'amount': transaction.amount,
@@ -110,6 +139,7 @@ class TransactionRepository {
         'type': transaction.type.index,
         'description': transaction.description,
         'creatorName': transaction.creatorName,
+        // createdBy hiçbir zaman güncellenmez — ilk yazıldığı hali kalır
       });
       return transaction.id!;
     } catch (e) {

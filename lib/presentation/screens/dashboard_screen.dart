@@ -31,7 +31,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredState = ref.watch(filteredTransactionsProvider);
+    final filteredState = ref.watch(dashboardTransactionsProvider);
     final bankDebtsState = ref.watch(bankDebtProvider);
     final subscriptionsState = ref.watch(subscriptionProvider);
     final currentFilter = ref.watch(timeFilterProvider);

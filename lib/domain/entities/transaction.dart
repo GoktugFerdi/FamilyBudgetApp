@@ -1,9 +1,4 @@
-enum TransactionType {
-  income,
-  expense,
-  debt,
-  investment
-}
+enum TransactionType { income, expense, debt, investment }
 
 class TransactionEntity {
   final int? id;
@@ -12,7 +7,8 @@ class TransactionEntity {
   final DateTime date;
   final TransactionType type;
   final String? description;
-  final String? creatorName;
+  final String? creatorName; // Görüntü adı (aile planında gösterim için)
+  final String? createdBy;  // Firebase UID (yetkilendirme için)
 
   const TransactionEntity({
     this.id,
@@ -22,6 +18,7 @@ class TransactionEntity {
     required this.type,
     this.description,
     this.creatorName,
+    this.createdBy,
   });
 
   TransactionEntity copyWith({
@@ -32,6 +29,7 @@ class TransactionEntity {
     TransactionType? type,
     String? description,
     String? creatorName,
+    String? createdBy,
   }) {
     return TransactionEntity(
       id: id ?? this.id,
@@ -41,6 +39,7 @@ class TransactionEntity {
       type: type ?? this.type,
       description: description ?? this.description,
       creatorName: creatorName ?? this.creatorName,
+      createdBy: createdBy ?? this.createdBy,
     );
   }
 }
