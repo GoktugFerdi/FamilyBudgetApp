@@ -19,7 +19,11 @@ class GeminiReceiptService {
   static const String _proxyUrl =
       String.fromEnvironment('RECEIPT_PROXY_URL', defaultValue: '');
 
-  static const String _model = 'gemini-2.5-flash';
+  static const List<String> _fallbackModels = [
+    'gemini-flash-lite-latest',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-latest',
+  ];
 
   final http.Client _client;
 
@@ -67,12 +71,6 @@ class GeminiReceiptService {
     final useProxy = hasProxyConfigured;
     final apiKey = useProxy ? null : await getEffectiveApiKey();
     if (!useProxy && (apiKey == null || apiKey.isEmpty)) return null;
-
-    final Uri uri = useProxy
-        ? Uri.parse(_proxyUrl.trim())
-        : Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$apiKey',
-          );
 
     const prompt = '''
 Sen uzman bir Türkçe alışveriş fişi analiz asistanısın.
@@ -127,39 +125,53 @@ Not: KDV, ARA TOPLAM, TOPLAM, KREDİ KARTI, PARA ÜSTÜ satırlarını items iç
       },
     };
 
-    try {
-      final response = await _client
-          .post(
-            uri,
-            headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 25));
+    final endpoints = useProxy
+        ? [Uri.parse(_proxyUrl.trim())]
+        : _fallbackModels
+            .map(
+              (m) => Uri.parse(
+                'https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent?key=$apiKey',
+              ),
+            )
+            .toList();
 
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        debugPrint(
-          'GeminiReceiptService HTTP ${response.statusCode}: ${response.body}',
-        );
-        return null;
+    for (final uri in endpoints) {
+      try {
+        final response = await _client
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode(body),
+            )
+            .timeout(const Duration(seconds: 20));
+
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          debugPrint(
+            'GeminiReceiptService HTTP ${response.statusCode}: ${response.body}',
+          );
+          continue;
+        }
+
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final candidates = decoded['candidates'] as List<dynamic>?;
+        if (candidates == null || candidates.isEmpty) continue;
+
+        final firstCandidate = candidates.first as Map<String, dynamic>;
+        final content = firstCandidate['content'] as Map<String, dynamic>?;
+        final parts = content?['parts'] as List<dynamic>?;
+        if (parts == null || parts.isEmpty) continue;
+
+        final text = (parts.first as Map<String, dynamic>)['text'] as String?;
+        if (text == null || text.trim().isEmpty) continue;
+
+        final parsed = parseStructuredJson(text, fallbackDate: fallbackDate);
+        if (parsed != null) return parsed;
+      } catch (e) {
+        debugPrint('GeminiReceiptService error: $e');
       }
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final candidates = decoded['candidates'] as List<dynamic>?;
-      if (candidates == null || candidates.isEmpty) return null;
-
-      final firstCandidate = candidates.first as Map<String, dynamic>;
-      final content = firstCandidate['content'] as Map<String, dynamic>?;
-      final parts = content?['parts'] as List<dynamic>?;
-      if (parts == null || parts.isEmpty) return null;
-
-      final text = (parts.first as Map<String, dynamic>)['text'] as String?;
-      if (text == null || text.trim().isEmpty) return null;
-
-      return parseStructuredJson(text, fallbackDate: fallbackDate);
-    } catch (e) {
-      debugPrint('GeminiReceiptService error: $e');
-      return null;
     }
+
+    return null;
   }
 
   /// Gemini'nin döndürdüğü JSON metnini güvenli biçimde [ScannedReceipt]'e çevirir.
